@@ -2,12 +2,12 @@
 
 Uses: the path features of each horizon (metrics.horizons[k].excursion):
   * p_touch: the probability that price reaches +0.25 / 0.5 / 1 / 2 % (and the same below) at an hourly close within the
-    horizon: the numbers behind take-profit and stop placement;
+    horizon;
   * mfe_q: the maximum favorable excursion (the highest return reached at an hourly close), its 50 and 90 % quantiles;
   * mae_q: the maximum adverse excursion (the lowest), its 10 and 50 % quantiles.
 
 Checked against the actual hourly closes. A last column shows how often the level traded between closes too, from the
-15-minute bars (interval=15m): intrabar wicks reach further than closes, worth knowing when a stop is a resting order.
+15-minute bars (interval=15m): prices reach further between closes than at them.
 
     python examples/04_barrier_touch_excursions.py --asset Bitcoin --num 336 --horizon 4
 """

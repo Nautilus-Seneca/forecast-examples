@@ -40,12 +40,12 @@ Assets: `Bitcoin`, `Ethereum`, `Solana` (tickers BTC, ETH, SOL also work on MCP 
 
 Per horizon, `summary.per_horizon` gives the headline and `metrics.horizons["k"]` the full distribution.
 
-- **Direction**: `direction` with `p_direction`, and `confidence_pct` = |2·P(up) − 1| × 100. **Below 5 confidence, say "no lean"**: the direction is close to a coin flip, so give the 80 % range instead of calling up or down. On hourly bars confidence is usually small; never present a 52 % call as a prediction.
+- **Direction**: `direction` with `p_direction`, and `confidence_pct` = |2·P(up) − 1| × 100. **When confidence is low, say "no lean"**: the direction is close to a coin flip, so give the 80 % range instead of calling up or down. On hourly bars confidence is usually small; never present a 52 % call as a prediction.
 - **Range**: `range_80_pct` (summary), or the quantiles `ret.q` / `price.q` (5 to 95 %) for any band. The 21-point `ret.grid` is the whole curve at 0 %, 5 % … 100 %.
 - **Size of the move**: `typical_move_pct`, `ret.sd`; tails via `ret.kurt` and `dir.p_abs_gt_1sig` / `p_abs_gt_2sig` (moves beyond one or two typical moves).
 - **Asymmetry**: `ret.skew`, `ret.mean` vs `ret.median`, and `dir.e_move_up` vs `dir.e_move_down` (expected size of an up vs a down move).
 - **Path**: `excursion.p_touch` (chance of reaching ±0.25 % to ±2 % at an hourly close within the horizon), `mfe_q` / `mae_q` (best and worst point reached).
-- **Turns**: `summary.turn.p_top_2bars` and `p_bottom_2bars`, the chance of a confirmed top or bottom within two bars. Always give both numbers and the gap; a gap under 5 points is noise. A turn is "forming" when one side leads by 8+ points and is at least 30 %.
+- **Turns**: `summary.turn.p_top_2bars` and `p_bottom_2bars`, the chance of a confirmed top or bottom within two bars. Always give both numbers and the gap between them; a small gap is noise, so don't call a turn from it.
 - **Model uncertainty**: `disagreement.share_of_width`, how much the ensemble's models disagree, as a share of the 80 % width.
 
 ## Answering well

@@ -5,7 +5,7 @@ Seneca publishes a probabilistic price forecast for **Bitcoin, Ethereum and Sola
 | # | Example | What it answers | Parts of the forecast it uses |
 |---|---|---|---|
 | 1 | [Binary direction](examples/01_binary_direction.py) | Is the up/down call right, and does "55 % up" mean 55 %? | `dir.p_up`, `confidence_pct`: hit rate, Brier score, reliability |
-| 2 | [Trend turn picker](examples/02_trend_turn_picker.py) | When a top or bottom is forming, does price turn? | `turn.p_top_2bars`, `turn.p_bottom_2bars` |
+| 2 | [Trend turn picker](examples/02_trend_turn_picker.py) | When the forecast leans toward a top or bottom, does price turn? | `turn.p_top_2bars`, `turn.p_bottom_2bars` |
 | 3 | [Quantile calibration](examples/03_quantile_calibration.py) | Does the whole distribution fit what happened? | `ret.q` quantiles, the 21-point return curve `ret.grid`: band coverage, PIT histogram, pinball loss |
 | 4 | [Barrier touches & excursions](examples/04_barrier_touch_excursions.py) | How far will price run, for you and against you? | `excursion.p_touch`, `excursion.mfe_q`, `excursion.mae_q` (+ 15-minute bars) |
 | 5 | [Volatility & tails](examples/05_volatility_and_tails.py) | Does it know how big and how extreme the move will be? | `ret.sd` (2nd moment), `ret.kurt` (4th), `dir.p_abs_gt_1sig` / `p_abs_gt_2sig` |

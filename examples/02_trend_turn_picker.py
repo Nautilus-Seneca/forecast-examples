@@ -1,10 +1,13 @@
-"""Trend turn picker: when a top or bottom is forming, does price turn?
+"""Trend turn picker: when the forecast leans toward a top or a bottom, does price turn?
 
-Each forecast gives the probability of a confirmed top (p_top_2bars) and of a confirmed bottom (p_bottom_2bars) within
-the next two bars. A turn is "forming" when one side leads by at least 8 points and is at least 30 %. This checks every
-such call: after a top, did price close lower two hours later; after a bottom, higher? Compared with all forecasts.
+Uses: the probability of a confirmed top (summary.turn.p_top_2bars) and of a confirmed bottom (p_bottom_2bars) within
+the next two bars.
 
-    python examples/02_trend_turn_picker.py --asset Ethereum --num 336
+Sorts every forecast by its turn lean (P(top) − P(bottom)) into five equal groups, from the strongest bottom lean to the
+strongest top lean, and checks each group against the close two hours later: after a top lean price should tend to fall,
+after a bottom lean to rise. No cutoff is assumed: pick your own from what the groups show.
+
+    python examples/02_trend_turn_picker.py --asset Ethereum --num 500
 """
 import argparse
 import os
@@ -13,56 +16,41 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 import seneca  # noqa: E402
 
-GAP_PTS = 8      # one side ahead by at least this many points
-MIN_SIDE = 0.30  # and at least this likely
-
-
-def turn_call(f: dict) -> str | None:
-    t = f['summary'].get('turn') or {}
-    top, bottom = t.get('p_top_2bars') or 0.0, t.get('p_bottom_2bars') or 0.0
-    if top - bottom >= GAP_PTS / 100 and top >= MIN_SIDE:
-        return 'top'
-    if bottom - top >= GAP_PTS / 100 and bottom >= MIN_SIDE:
-        return 'bottom'
-    return None
+GROUPS = 5
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--asset', default='Bitcoin', choices=seneca.ASSETS)
-    ap.add_argument('--num', type=int, default=336, help='forecasts to scan (each costs a credit)')
+    ap.add_argument('--num', type=int, default=500, help='forecasts to scan (each costs a credit)')
     a = ap.parse_args()
 
     fs = seneca.forecasts(a.asset, a.num)
-    bars = seneca.bars_by_close(seneca.market_data(a.asset, 'high,low,close', seneca.hours_to_cover(fs)))
+    bars = seneca.bars_by_close(seneca.market_data(a.asset, 'close', seneca.hours_to_cover(fs)))
 
-    results = {'top': [], 'bottom': []}
-    all_down = all_n = 0
+    rows = []
     for f in fs:
-        b1, b2 = bars.get(seneca.target(f, 1)), bars.get(seneca.target(f, 2))
-        if not b1 or not b2 or b2['close'] is None:
+        b2 = bars.get(seneca.target(f, 2))
+        if b2 is None or b2['close'] is None:
             continue
-        down = b2['close'] < f['close']
-        all_down += down
-        all_n += 1
-        call = turn_call(f)
-        if call:
-            move = b2['close'] / f['close'] - 1
-            results[call].append({'as_of': f['as_of'], 'right': down if call == 'top' else not down, 'move': move})
-
-    print(f'{a.asset}: {len(fs)} forecasts scanned, {all_n} with both bars closed\n')
-    for call, rows in results.items():
-        if not rows:
-            print(f'{call}: no calls in this window')
-            continue
-        right = sum(r['right'] for r in rows)
-        base = (all_down if call == 'top' else all_n - all_down) / all_n
-        avg = sum(r['move'] for r in rows) / len(rows)
-        print(f'{call:6} calls {len(rows):3} | price turned {seneca.pct(right / len(rows))} of the time '
-              f'(any forecast: {seneca.pct(base)}) | average 2-hour move after the call {avg * 100:+.2f} %')
-        for r in rows[-5:]:
-            print(f'         {r["as_of"][:16]}  {"right" if r["right"] else "wrong"}  {r["move"] * 100:+.2f} %')
-    print('\nRight = after a top, the close two hours later is below the forecast close; after a bottom, above it.')
+        t = f['summary'].get('turn') or {}
+        top, bottom = t.get('p_top_2bars') or 0.0, t.get('p_bottom_2bars') or 0.0
+        rows.append({'lean': top - bottom, 'top': top, 'bottom': bottom, 'move': b2['close'] / f['close'] - 1})
+    if len(rows) < GROUPS * 10:
+        sys.exit('Too few closed forecasts: ask for more.')
+    rows.sort(key=lambda r: r['lean'])
+    n = len(rows) // GROUPS
+    print(f'{a.asset}: {len(rows)} forecasts with the close two hours later\n')
+    print('group                     P(top) − P(bottom)   P(top)   P(bottom)   price fell   avg 2-hour move')
+    for i in range(GROUPS):
+        g = rows[i * n:(i + 1) * n] if i < GROUPS - 1 else rows[(GROUPS - 1) * n:]
+        label = 'strongest bottom lean' if i == 0 else 'strongest top lean   ' if i == GROUPS - 1 else ' ' * 21
+        avg = lambda k: sum(r[k] for r in g) / len(g)  # noqa: E731
+        fell = sum(r['move'] < 0 for r in g) / len(g)
+        print(f'{i + 1} {label}   {avg("lean") * 100:+15.1f} pts   {seneca.pct(avg("top")):>6}   {seneca.pct(avg("bottom")):>8}   '
+              f'{seneca.pct(fell):>10}   {avg("move") * 100:+12.2f} %')
+    print('\nInformative turns: "price fell" and the average move go from rising (bottom-lean groups) to falling (top-lean '
+          'groups). Groups are equal-sized; run a longer window for steadier numbers.')
 
 
 if __name__ == '__main__':
