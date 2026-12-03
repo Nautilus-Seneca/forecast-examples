@@ -15,6 +15,8 @@ They are **starting points, not finished or optimized solutions**: each keeps th
 | 7 | [Point forecast & model uncertainty](examples/07_point_forecast_and_uncertainty.py) | Which single number to use, and when to trust it less? | `ret.mean`, `ret.median`, `price.expected`, `disagreement` |
 | 8 | [Prediction markets](examples/08_prediction_markets.py) | What is a "price above $X at the hour?" contract (e.g. Kalshi) worth? | the 1-hour return curve `ret.grid` read as P(above strike): fair price in cents, vs a market price, checked on outcomes |
 
+[Seneca MCP](https://github.com/Nautilus-Seneca/seneca-mcp) · [Developer Community](https://github.com/orgs/Nautilus-Seneca/discussions)
+
 ## Quick start
 
 ```bash
@@ -73,6 +75,35 @@ Per horizon `k` (`"1"` … `"4"`), `metrics.horizons[k]` holds:
 ## For AI agents
 
 [`AGENTS.md`](AGENTS.md) tells an AI agent how to connect (REST or the MCP server), read every forecast field and answer well. The same file is packaged as a Claude skill in [`skills/seneca-forecasts/SKILL.md`](skills/seneca-forecasts/SKILL.md), and can be downloaded from the dashboard (API, MCP, Excel).
+
+## Seneca MCP & agent workflows
+
+The companion [Seneca MCP repository](https://github.com/Nautilus-Seneca/seneca-mcp) provides hosted MCP integration guides, client configurations, six MCP tools and twelve quantitative agent workflows. Use MCP for agent-native research and the Python examples here for reproducible evaluation against actual market data.
+
+| Python research example | Companion MCP workflow |
+| :--- | :--- |
+| [Binary direction](examples/01_binary_direction.py) | [Agent workflow](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/workflows/binary-direction.md) |
+| [Trend turn picker](examples/02_trend_turn_picker.py) | [Agent workflow](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/workflows/trend-turn-picker.md) |
+| [Quantile calibration](examples/03_quantile_calibration.py) | [Agent workflow](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/workflows/quantile-calibration.md) |
+| [Barrier touches & excursions](examples/04_barrier_touch_excursions.py) | [Agent workflow](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/workflows/barrier-touch-excursions.md) |
+| [Volatility & tails](examples/05_volatility_and_tails.py) | [Agent workflow](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/workflows/volatility-and-tails.md) |
+| [Skew & asymmetry](examples/06_skew_and_asymmetry.py) | [Agent workflow](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/workflows/skew-and-asymmetry.md) |
+| [Point forecast & model uncertainty](examples/07_point_forecast_and_uncertainty.py) | [Agent workflow](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/workflows/point-forecast-and-uncertainty.md) |
+| [Prediction markets](examples/08_prediction_markets.py) | [Agent workflow](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/workflows/prediction-markets.md) |
+
+[Getting started with MCP](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/docs/getting-started.md) · [Forecast verification guide](https://github.com/Nautilus-Seneca/seneca-mcp/blob/main/docs/forecast-verification.md)
+
+## Developer community
+
+Discuss research methods, forecast interpretation, integration questions and applications with the [Nautilus Labs developer community](https://github.com/orgs/Nautilus-Seneca/discussions).
+
+- [Eight ways to analyze Seneca forecasts](https://github.com/Nautilus-Seneca/seneca-mcp/discussions/6)
+- [Understanding forecast calibration](https://github.com/Nautilus-Seneca/seneca-mcp/discussions/5)
+- [The forecast is a distribution](https://github.com/Nautilus-Seneca/seneca-mcp/discussions/4)
+- [Developer support & troubleshooting](https://github.com/Nautilus-Seneca/seneca-mcp/discussions/11)
+- [Share what you are building](https://github.com/Nautilus-Seneca/seneca-mcp/discussions/7)
+
+For reproducible bugs in the Python examples, open an [issue](https://github.com/Nautilus-Seneca/forecast-examples/issues). Remove credentials and confidential data before sharing code or logs.
 
 ## Notes
 
