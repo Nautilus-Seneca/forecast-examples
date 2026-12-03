@@ -2,6 +2,8 @@
 
 Seneca publishes a probabilistic price forecast for **Bitcoin, Ethereum and Solana** at the close of every hourly bar: the full distribution of the return 1 to 4 hours ahead, not just a direction. These examples show different ways to use that distribution, and each one **tests the forecasts against what actually happened**, using Seneca's free public market data.
 
+They are **starting points, not finished or optimized solutions**: each keeps the logic deliberately simple so it's easy to read, adapt and build on with your own rules, data and testing.
+
 | # | Example | What it answers | Parts of the forecast it uses |
 |---|---|---|---|
 | 1 | [Binary direction](examples/01_binary_direction.py) | Is the up/down call right, and does "55 % up" mean 55 %? | `dir.p_up`, `confidence_pct`: hit rate, Brier score, reliability |
