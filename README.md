@@ -1,4 +1,4 @@
-# Seneca forecasts: examples
+# Seneca Forecast Examples
 
 Seneca publishes a probabilistic price forecast for **Bitcoin, Ethereum and Solana** at the close of every hourly bar: the full distribution of the return 1 to 4 hours ahead, not just a direction. These examples show different ways to use that distribution, and each one **tests the forecasts against what actually happened**, using Seneca's free public market data.
 
