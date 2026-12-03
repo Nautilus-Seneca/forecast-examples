@@ -29,7 +29,7 @@ def test_bars_by_close_keys_on_the_close_time():
 
 
 def test_forecasts_pages_back_without_duplicates(monkeypatch):
-    # 1,200 hourly forecasts; pages of up to 500, newest first, the boundary repeated (as the API does).
+    # 1,200 hourly forecasts; the client pages back 500 at a time.
     # As the API: newest first, at most `num`, and `before` keeps forecasts whose prediction_datetime (the bar one hour
     # before as_of) is strictly earlier.
     from datetime import timedelta
@@ -49,6 +49,27 @@ def test_forecasts_pages_back_without_duplicates(monkeypatch):
     assert fs[-1]['as_of'] == newest_first[0]['as_of']                  # ends at the newest
     # No overlap and no extra rows: the forecasts requested (and charged) add up to exactly num.
     assert requested == [500, 100] and sum(requested) == 600
+
+
+def test_every_request_carries_the_same_view_id_and_retries_after_errors(monkeypatch):
+    """A retry reuses the run's view id, so the API does not charge again for forecasts it already charged."""
+    seen = []
+
+    class Resp:
+        def __init__(self, status):
+            self.status_code, self.headers = status, {'Retry-After': '0'}
+
+        def json(self):
+            return {'forecasts': []}
+
+        def raise_for_status(self):
+            pass
+    statuses = iter([503, 200])
+    monkeypatch.setenv('SENECA_API_KEY', 'test-key')
+    monkeypatch.setattr(seneca.requests, 'get', lambda url, params, headers, timeout: (seen.append(headers), Resp(next(statuses)))[1])
+    monkeypatch.setattr(seneca.time, 'sleep', lambda s: None)
+    seneca._get('/forecasts', {'asset': 'Bitcoin', 'num': 1})
+    assert len(seen) == 2 and seen[0]['x-seneca-view'] == seen[1]['x-seneca-view'] == seneca.VIEW_ID
 
 
 def test_forecasts_stops_when_history_runs_out(monkeypatch):

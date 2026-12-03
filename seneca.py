@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import sys
 import time
+import uuid
 from datetime import datetime, timedelta, timezone
 
 import requests
@@ -16,6 +17,9 @@ import requests
 BASE = os.environ.get('SENECA_API_BASE', 'https://api.nautilus.finance/api/v1')
 ASSETS = ('Bitcoin', 'Ethereum', 'Solana')
 HOUR = timedelta(hours=1)
+# One view id per run, sent as x-seneca-view: a forecast already charged under this id is not charged again, so a retry
+# after a lost response (or a page fetched twice) costs nothing. The API keeps view ids for two days.
+VIEW_ID = uuid.uuid4().hex
 
 
 def _key() -> str:
@@ -26,9 +30,9 @@ def _key() -> str:
 
 
 def _get(path: str, params: dict) -> dict:
-    """GET with the key, retrying briefly on rate limits and transient errors."""
+    """GET with the key, retrying briefly on rate limits and transient errors (retries are never charged twice: VIEW_ID)."""
     for attempt in range(5):
-        r = requests.get(f'{BASE}{path}', params=params, headers={'x-api-key': _key()}, timeout=60)
+        r = requests.get(f'{BASE}{path}', params=params, headers={'x-api-key': _key(), 'x-seneca-view': VIEW_ID}, timeout=60)
         if r.status_code == 429 or r.status_code >= 500:
             time.sleep(int(r.headers.get('Retry-After', 2 ** attempt)))
             continue

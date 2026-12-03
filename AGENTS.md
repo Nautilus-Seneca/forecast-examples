@@ -27,7 +27,7 @@ You need a Seneca API key (the user gets one at https://dash.nautilus.finance, u
 
 **REST**: base `https://api.nautilus.finance/api/v1`, header `x-api-key: <key>`.
 
-- `GET /forecasts?asset=Bitcoin&interval=1h&num=1` returns the newest forecasts first, up to 500 per request (page back with `before=<as_of>`). Add `&scores=1` for realized scores. Charged per forecast.
+- `GET /forecasts?asset=Bitcoin&interval=1h&num=1` returns the newest forecasts first, up to 500 per request. To page back, pass `before=<the oldest forecast's prediction_datetime>`: it returns forecasts whose `prediction_datetime` is strictly earlier, so pages don't overlap. Add `&scores=1` for realized scores. Charged per forecast; send the same `x-seneca-view: <any id>` header on related requests and a forecast already charged under that id is not charged again (for retries).
 - `GET /public/market-data/{asset}?fields=close,volume&hours=168&interval=1h` returns actual bars, oldest first; `interval=15m` for 15-minute bars. `GET /public/market-data` lists the fields. Free; 60 requests a minute.
 - `GET /credits` returns the balance.
 
