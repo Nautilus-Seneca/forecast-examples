@@ -11,6 +11,7 @@ Seneca publishes a probabilistic price forecast for **Bitcoin, Ethereum and Sola
 | 5 | [Volatility & tails](examples/05_volatility_and_tails.py) | Does it know how big and how extreme the move will be? | `ret.sd` (2nd moment), `ret.kurt` (4th), `dir.p_abs_gt_1sig` / `p_abs_gt_2sig` |
 | 6 | [Skew & asymmetry](examples/06_skew_and_asymmetry.py) | Is the upside bigger than the downside, and was it? | `ret.skew` (3rd moment), `ret.mean` vs `ret.median`, `dir.e_move_up` / `e_move_down` |
 | 7 | [Point forecast & model uncertainty](examples/07_point_forecast_and_uncertainty.py) | Which single number to use, and when to trust it less? | `ret.mean`, `ret.median`, `price.expected`, `disagreement` |
+| 8 | [Prediction markets](examples/08_prediction_markets.py) | What is a "price above $X at the hour?" contract (e.g. Kalshi) worth? | the 1-hour return curve `ret.grid` read as P(above strike): fair price in cents, vs a market price, checked on outcomes |
 
 ## Quick start
 
