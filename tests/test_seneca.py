@@ -30,20 +30,32 @@ def test_bars_by_close_keys_on_the_close_time():
 
 def test_forecasts_pages_back_without_duplicates(monkeypatch):
     # 1,200 hourly forecasts; pages of up to 500, newest first, the boundary repeated (as the API does).
+    # As the API: newest first, at most `num`, and `before` keeps forecasts whose prediction_datetime (the bar one hour
+    # before as_of) is strictly earlier.
     from datetime import timedelta
     t0 = datetime(2026, 10, 1, tzinfo=timezone.utc)
-    all_f = [{'as_of': (t0 + timedelta(hours=h)).isoformat()} for h in range(1200)]
-    by = {f['as_of']: f for f in all_f}
-    order = sorted(by, reverse=True)
+    all_f = [{'as_of': (t0 + timedelta(hours=h)).isoformat(), 'prediction_datetime': (t0 + timedelta(hours=h - 1)).isoformat()} for h in range(1200)]
+    newest_first = sorted(all_f, key=lambda f: f['as_of'], reverse=True)
+    requested = []
 
     def fake_get(path, params):
-        start = 0 if 'before' not in params else order.index(params['before'])
-        return {'forecasts': [by[k] for k in order[start:start + params['num']]]}
+        requested.append(params['num'])
+        rows = newest_first if 'before' not in params else [f for f in newest_first if f['prediction_datetime'] < params['before']]
+        return {'forecasts': rows[:params['num']]}
     monkeypatch.setattr(seneca, '_get', fake_get)
     fs = seneca.forecasts('Bitcoin', 600)
     assert len(fs) == 600 and len({f['as_of'] for f in fs}) == 600
     assert [f['as_of'] for f in fs] == sorted(f['as_of'] for f in fs)  # oldest first
-    assert fs[-1]['as_of'] == order[0]                                 # ends at the newest
+    assert fs[-1]['as_of'] == newest_first[0]['as_of']                  # ends at the newest
+    # No overlap and no extra rows: the forecasts requested (and charged) add up to exactly num.
+    assert requested == [500, 100] and sum(requested) == 600
+
+
+def test_forecasts_stops_when_history_runs_out(monkeypatch):
+    rows = [{'as_of': '2026-10-01T02:00:00+00:00', 'prediction_datetime': '2026-10-01T01:00:00+00:00'}]
+    calls = []
+    monkeypatch.setattr(seneca, '_get', lambda path, params: (calls.append(params), {'forecasts': rows if 'before' not in params else []})[1])
+    assert len(seneca.forecasts('Bitcoin', 50)) == 1 and len(calls) == 2
 
 
 def test_hours_to_cover_is_capped_at_90_days():

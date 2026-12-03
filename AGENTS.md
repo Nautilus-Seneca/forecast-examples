@@ -11,7 +11,10 @@ Seneca publishes a probabilistic price forecast for **Bitcoin, Ethereum and Sola
 
 You need a Seneca API key (the user gets one at https://dash.nautilus.finance, under Settings).
 
-**MCP** (Claude, ChatGPT and other MCP clients): `https://api.nautilus.finance/mcp`, Streamable HTTP, header `Authorization: Bearer <key>`.
+**MCP**: `https://api.nautilus.finance/mcp`, Streamable HTTP, six tools.
+
+- Clients that let you set a header (Claude Code, Codex CLI, the OpenAI API): `Authorization: Bearer <key>`.
+- Apps that connect by signing in (custom connectors in Claude.ai or ChatGPT): add the server URL and sign in with the Seneca key when asked (OAuth). Listings in the Anthropic and OpenAI app directories are not available yet.
 
 | Tool | Use it for | Credits |
 |---|---|---|

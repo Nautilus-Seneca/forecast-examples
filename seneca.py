@@ -46,21 +46,25 @@ def ts(value: str) -> datetime:
 
 
 def forecasts(asset: str, num: int = 168) -> list[dict]:
-    """The last `num` hourly forecasts for an asset, oldest first (pages back 500 at a time)."""
+    """The last `num` hourly forecasts for an asset, oldest first, paging back 500 at a time.
+
+    Never asks for more than `num` forecasts in total, so `num` is also the most credits this call can spend.
+    `before` returns forecasts whose prediction_datetime is strictly earlier, so pages don't overlap.
+    """
     out: dict[str, dict] = {}
     before = None
     while len(out) < num:
-        params = {'asset': asset, 'interval': '1h', 'num': min(500, num - len(out) + 1)}
+        params = {'asset': asset, 'interval': '1h', 'num': min(500, num - len(out))}
         if before:
             params['before'] = before
         page = _get('/forecasts', params).get('forecasts') or []
         new = [f for f in page if f['as_of'] not in out]
         if not new:
-            break
+            break  # no older forecasts
         for f in new:
-            out[f['as_of']] = f  # pages overlap by one forecast at the boundary
-        before = page[-1]['as_of']  # newest first: the last one is the oldest
-    return sorted(out.values(), key=lambda f: f['as_of'])[-num:]
+            out[f['as_of']] = f
+        before = page[-1]['prediction_datetime']  # newest first: the last one is the oldest
+    return sorted(out.values(), key=lambda f: f['as_of'])
 
 
 def market_data(asset: str, fields: str = 'open,high,low,close,volume', hours: int = 168, interval: str = '1h') -> list[dict]:
